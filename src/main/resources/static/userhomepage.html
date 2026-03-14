@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>User Homepage | RoomBuddy</title>
+    <style>
+        * {margin:0; padding:0; box-sizing:border-box; font-family:Arial,sans-serif;}
+        body {min-height:100vh; background:#fff; position:relative; overflow-x:hidden;}
+        .bubble-container {position:fixed; top:0; left:0; width:100%; height:100%; pointer-events:none; z-index:0;}
+        .bubble {position:absolute; background:rgba(255,0,0,0.1); border-radius:50%; animation:float 8s infinite ease-in-out;}
+        @keyframes float {0%,100%{transform:translateY(0) scale(1);}50%{transform:translateY(-100px) scale(1.1);}}
+        .logout-btn {position:fixed; top:20px; right:20px; padding:10px 20px; background:#ff0000; color:white; border:none; border-radius:5px; cursor:pointer; font-size:16px; z-index:10;}
+        .logout-btn:hover {background:#cc0000;}
+        .container {position:relative; z-index:1; max-width:1200px; margin:0 auto; padding:80px 20px; text-align:center;}
+        h1 {font-size:2.5rem; color:#333; margin-bottom:50px;}
+        .options {display:flex; justify-content:center; gap:40px; flex-wrap:wrap;}
+        .option-card {background:white; border:2px solid #ff0000; border-radius:15px; padding:20px; width:300px; cursor:pointer; transition:transform 0.3s, box-shadow 0.3s;}
+        .option-card:hover {transform:translateY(-10px); box-shadow:0 10px 20px rgba(255,0,0,0.1);}
+        .option-image {width:100%; height:200px; object-fit:cover; border-radius:10px; margin-bottom:15px;}
+        h2 {color:#ff0000; font-size:1.5rem; margin-top:10px;}
+        .section {display:none; margin-top:40px; padding:30px; background:white; border-radius:15px;}
+        .section.active {display:block;}
+        .form-group {margin-bottom:20px; text-align:left;}
+        .form-group label {display:block; margin-bottom:8px; color:#333; font-weight:bold;}
+        .form-group input, .form-group select, .form-group textarea {width:100%; padding:10px; border:1px solid #ddd; border-radius:5px; font-size:16px;}
+        .form-group textarea {height:100px; resize:vertical;}
+        .submit-btn {background:#ff0000; color:white; border:none; padding:12px 30px; border-radius:5px; cursor:pointer; font-size:16px;}
+        .submit-btn:hover {background:#cc0000;}
+        .back-btn {background:#666; color:white; border:none; padding:12px 30px; border-radius:5px; cursor:pointer; font-size:16px; margin-right:10px;}
+        .back-btn:hover {background:#555;}
+        .results {margin-top:20px;}
+        .result-card {background:white; border:1px solid #ddd; border-radius:10px; padding:20px; margin-bottom:20px; text-align:left;}
+    </style>
+</head>
+<body>
+    <div class="bubble-container"></div>
+
+    <button id="logoutBtn" class="logout-btn" onclick="window.location.href='/logout'">Logout</button>
+
+    <div class="container">
+        <h1 id="welcomeMessage">Welcome back, <span th:text="${user.username}">User</span>!</h1>
+
+        <div id="mainOptions" class="options">
+            <div class="option-card" onclick="showSection('findBuddySection')">
+                <img src="https://images.unsplash.com/photo-1521791136064-7986c2920216?w=800" class="option-image" alt="Find Buddy">
+                <h2>Find Your Buddy</h2>
+            </div>
+
+            <div class="option-card" onclick="showSection('postListingSection')">
+                <img src="https://images.unsplash.com/photo-1554774853-aae0a22c8aa4?w=800" class="option-image" alt="Post Listing">
+                <h2>Post Your Listing</h2>
+            </div>
+        </div>
+
+        <!-- Find Buddy Section -->
+        <div id="findBuddySection" class="section">
+            <h2>Find Your Buddy</h2>
+            <form id="findBuddyForm" action="/search-buddies" method="get">
+                <div class="form-group">
+                    <label for="city">Select City</label>
+                    <select id="city" name="city" required>
+                        <option value="">Select a city</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Surat">Surat</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                    </select>
+                </div>
+                <button type="button" class="back-btn" onclick="showMainOptions()">Back</button>
+                <button type="submit" class="submit-btn">Search</button>
+            </form>
+            <div id="searchResults" class="results"></div>
+        </div>
+
+        <!-- Post Listing Section -->
+        <div id="postListingSection" class="section">
+            <h2>Post Your Listing</h2>
+            <form id="postListingForm" action="/room" method="post">
+                <div class="form-group">
+                    <label for="fullName">Full Name</label>
+                    <input type="text" id="fullName" name="fullName" required>
+                </div>
+                <div class="form-group">
+                    <label for="listingCity">City</label>
+                    <select id="listingCity" name="city" required>
+                        <option value="">Select a city</option>
+                        <option value="Hyderabad">Hyderabad</option>
+                        <option value="Surat">Surat</option>
+                        <option value="Mumbai">Mumbai</option>
+                        <option value="Chennai">Chennai</option>
+                        <option value="Bengaluru">Bengaluru</option>
+                        <option value="Delhi">Delhi</option>
+                        <option value="Kolkata">Kolkata</option>
+                        <option value="Ahmedhabad">Ahmedhabad</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="rent">Monthly Rent (₹)</label>
+                    <input type="number" id="rent" name="rent" min="0" required>
+                </div>
+                <div class="form-group">
+                    <label for="description">Description</label>
+                    <textarea id="description" name="description" required></textarea>
+                </div>
+                <div class="form-group">
+                    <label for="phone">Phone Number</label>
+                    <input type="tel" id="phone" name="phone" required>
+                </div>
+                <button type="button" class="back-btn" onclick="showMainOptions()">Back</button>
+                <button type="submit" class="submit-btn">Submit Listing</button>
+            </form>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            document.getElementById('mainOptions').style.display='none';
+            document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        function showMainOptions() {
+            document.getElementById('mainOptions').style.display='flex';
+            document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+        }
+
+        // bubbles
+        function createBubbles(){
+            const container=document.querySelector('.bubble-container');
+            for(let i=0;i<15;i++){
+                const b=document.createElement('div'); b.className='bubble';
+                const size=Math.random()*80+20;
+                b.style.width=size+'px'; b.style.height=size+'px';
+                b.style.left=Math.random()*100+'%'; b.style.top=Math.random()*100+'%';
+                b.style.animationDelay=Math.random()*5+'s';
+                container.appendChild(b);
+            }
+        }
+        document.addEventListener('DOMContentLoaded', createBubbles);
+    </script>
+</body>
+</html>
